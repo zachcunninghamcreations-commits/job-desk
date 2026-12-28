@@ -14,6 +14,7 @@ window.live=async force=>{if(!me())return;$('liverow').hidden=false;const p=P(),
  catch(e){$('livemsg').textContent=e.message&&!/fetch|JSON|load/i.test(e.message)?e.message:'The live search did not answer. Your daily list still works.'}finally{busy=false;$('livebtn').disabled=false}};
 ACT.live=()=>window.live('click');
 /* accounts */
+if(!C.accounts){$('priv').textContent='Your details stay in this browser. A live search sends only your job titles and town, without your name.';setTimeout(()=>window.live(false),0);return}
 let sb=null,user=null,ver=null,mode='in',timer=0,chain=Promise.resolve();const AK=()=>'a_'+user.id.replace(/\W/g,'');
 const err=t=>{$('ade').hidden=!t;$('ade').textContent=t||''};
 const why=e=>{const c=e?.code||'',m=e?.message||'';return c==='invalid_credentials'||/invalid login/i.test(m)?'That email and password don\'t match.':c==='user_already_exists'||/already registered/i.test(m)?'There is already an account with that email. Sign in instead.':c==='weak_password'?'Choose a longer or less common password.':c==='email_not_confirmed'?'Open the link in the email we sent you, then sign in.':/rate/.test(c)?'Too many tries. Wait a few minutes.':/fetch|network/i.test(m)?'Could not connect. Check your internet and try again.':m||'Something went wrong. Try again.'};
