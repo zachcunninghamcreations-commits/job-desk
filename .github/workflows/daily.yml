@@ -1,0 +1,34 @@
+name: Refresh jobs and publish site
+on:
+  push: {branches: [main]}
+  schedule: [{cron: '37 11 * * *'}]
+  workflow_dispatch:
+permissions: {contents: write, pages: write, id-token: write}
+concurrency: {group: site, cancel-in-progress: false}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    environment: {name: github-pages, url: '${{ steps.d.outputs.page_url }}'}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - name: Get today's jobs
+        run: node scripts/fetch-jobs.mjs
+        env:
+          USAJOBS_KEY: ${{ secrets.USAJOBS_KEY }}
+          USAJOBS_EMAIL: ${{ secrets.USAJOBS_EMAIL }}
+          ADZUNA_ID: ${{ secrets.ADZUNA_ID }}
+          ADZUNA_KEY: ${{ secrets.ADZUNA_KEY }}
+          ADZUNA_WHERE: ${{ vars.ADZUNA_WHERE }}
+          ADZUNA_SEARCHES: ${{ vars.ADZUNA_SEARCHES }}
+      - name: Save the list
+        run: |
+          git config user.name job-desk
+          git config user.email job-desk@users.noreply.github.com
+          git add site/jobs.json
+          git diff --cached --quiet || (git commit -m "Daily job refresh" && git pull --rebase && git push)
+      - uses: actions/upload-pages-artifact@v3
+        with: {path: site}
+      - id: d
+        uses: actions/deploy-pages@v4
