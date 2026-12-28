@@ -1,5 +1,5 @@
 // Runs once a day on GitHub. Reads public job feeds and rewrites site/jobs.json.
-import{readFile,writeFile}from'node:fs/promises';import{from}from'./parse.mjs';
+import{readFile,writeFile}from'node:fs/promises';import{from}from'../site/parse.mjs';
 const OUT=new URL('../site/jobs.json',import.meta.url),MAX=8000,DAYS=45,today=new Date().toISOString().slice(0,10);
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 async function get(u,o={}){for(let i=0;i<3;i++){const r=await fetch(u,{...o,signal:AbortSignal.timeout(40000)});if(r.status===429){await wait(1000*Math.min(90,+r.headers.get('retry-after')||30));continue}if(!r.ok)throw new Error(r.status+' '+new URL(u).host);return r.json()}throw new Error('rate limited '+new URL(u).host)}
