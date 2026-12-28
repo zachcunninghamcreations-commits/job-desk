@@ -1,0 +1,9 @@
+name: Live browser test
+on: {workflow_dispatch: }
+permissions: {contents: read}
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q playwright && python3 scripts/live_test.py
