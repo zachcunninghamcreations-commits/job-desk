@@ -9,7 +9,7 @@ const b=await search({titles:['maintenance technician','electrician'],where:'Eve
 t('other sites refused',(await search({titles:['nurse']},'https://example.com')).s===403);
 for(const x of['people','search_cache','search_use']){const r=await call('/rest/v1/'+x+'?select=*');t('visitor cannot read '+x,r.s>=400,r.s)}
 t('visitor cannot count',(await call('/rest/v1/rpc/count_use',{method:'POST',body:'{"p_who":"x"}'})).s>=400);
-const st=await call('/auth/v1/settings');console.log('sign-up open:',!st.j.disable_signup,'| works without email link:',st.j.mailer_autoconfirm);
+const st=await call('/auth/v1/settings');console.log('settings:',JSON.stringify({...st.j,external:Object.entries(st.j.external||{}).filter(x=>x[1]).map(x=>x[0])}));console.log('sign-up open:',!st.j.disable_signup,'| works without email link:',st.j.mailer_autoconfirm);
 if(st.j.mailer_autoconfirm){const mk=async()=>{const r=await call('/auth/v1/signup',{method:'POST',body:JSON.stringify({email:`jobdesk.check.${crypto.randomUUID().slice(0,8)}@example.com`,password:crypto.randomUUID()})});return r.j.access_token||(console.log(r.s,JSON.stringify(r.j).slice(0,200)),null)};
  const A=await mk(),B=await mk();t('two accounts made',A&&B);if(A&&B){const R={headers:{Prefer:'return=representation'}};
  t('A saves',(await call('/rest/v1/people',{method:'POST',...R,body:'{"data":{"p":"a"}}'},A)).s===201);t('B saves',(await call('/rest/v1/people',{method:'POST',...R,body:'{"data":{"p":"b"}}'},B)).s===201);
